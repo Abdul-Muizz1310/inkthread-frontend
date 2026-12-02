@@ -32,3 +32,8 @@ updates:
       # Next.js" (checked 2026-10-20). Lift this when Next.js supports it.
       - dependency-name: "typescript"
         versions: [">=7"]
+      # @types/node tracks the Node major ci.yml installs (24), not npm latest:
+      # types ahead of the runtime describe APIs that are not there, silently.
+      # Raise this with ci.yml's node-version.
+      - dependency-name: "@types/node"
+        versions: [">=25"]
