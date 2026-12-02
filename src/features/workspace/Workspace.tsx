@@ -2,7 +2,7 @@
 
 import { Box, Download, Network, RotateCcw, Search, X } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
-import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
+import { Group, Panel, Separator } from "react-resizable-panels";
 import { exportUrl } from "@/features/data/hooks";
 import type { VizLink, VizNode } from "@/features/graph/Graph3D";
 import { GraphView } from "@/features/graph/GraphView";
@@ -20,6 +20,10 @@ import { Legend } from "./Legend";
 import { ReadingMenu } from "./ReadingMenu";
 
 type Props = { docId: string; graph: Graph; onReplay?: () => void };
+
+// react-resizable-panels 3 set `overflow: hidden` inline on every panel, over its classes; 4 puts
+// the classes on an inner element that scrolls. Keep 3's clipping until scrolling is a decision.
+const CLIP = { overflow: "hidden" } as const;
 
 function SearchBox({
   graph,
@@ -215,10 +219,11 @@ export function Workspace({ docId, graph, onReplay }: Props) {
           </details>
         </div>
       </div>
-      <PanelGroup direction="horizontal" className="min-h-0 flex-1">
+      <Group orientation="horizontal" className="min-h-0 flex-1">
         <Panel
-          defaultSize={19}
-          minSize={14}
+          defaultSize="19%"
+          minSize="14%"
+          style={CLIP}
           className="flex flex-col gap-3 overflow-y-auto border-r border-border p-3"
         >
           <SearchBox
@@ -234,8 +239,8 @@ export function Workspace({ docId, graph, onReplay }: Props) {
             <Outline index={index} selected={selected} onSelect={(id) => onSelect(id)} />
           </div>
         </Panel>
-        <PanelResizeHandle className="w-1 bg-border/40 transition-colors hover:bg-accent-thread/40" />
-        <Panel defaultSize={50} minSize={30} className="relative">
+        <Separator className="w-1 bg-border/40 transition-colors hover:bg-accent-thread/40" />
+        <Panel defaultSize="50%" minSize="30%" className="relative" style={CLIP}>
           <GraphView
             view={view}
             graph={graph}
@@ -306,14 +311,15 @@ export function Workspace({ docId, graph, onReplay }: Props) {
             </div>
           )}
         </Panel>
-        <PanelResizeHandle className="w-1 bg-border/40 transition-colors hover:bg-accent-thread/40" />
+        <Separator className="w-1 bg-border/40 transition-colors hover:bg-accent-thread/40" />
         <Panel
-          defaultSize={31}
-          minSize={22}
+          defaultSize="31%"
+          minSize="22%"
+          style={CLIP}
           className="flex min-h-0 flex-col border-l border-border"
         >
-          <PanelGroup direction="vertical" className="h-full">
-            <Panel defaultSize={50} minSize={20}>
+          <Group orientation="vertical" className="h-full">
+            <Panel defaultSize="50%" minSize="20%" style={CLIP}>
               <PageView
                 docId={docId}
                 index={index}
@@ -322,8 +328,8 @@ export function Workspace({ docId, graph, onReplay }: Props) {
                 onPage={setPage}
               />
             </Panel>
-            <PanelResizeHandle className="h-1 bg-border/40 hover:bg-accent-thread/40" />
-            <Panel defaultSize={50} minSize={20} className="overflow-y-auto p-3">
+            <Separator className="h-1 bg-border/40 hover:bg-accent-thread/40" />
+            <Panel defaultSize="50%" minSize="20%" className="overflow-y-auto p-3" style={CLIP}>
               {selected ? (
                 <Inspector
                   docId={docId}
@@ -339,9 +345,9 @@ export function Workspace({ docId, graph, onReplay }: Props) {
                 </div>
               )}
             </Panel>
-          </PanelGroup>
+          </Group>
         </Panel>
-      </PanelGroup>
+      </Group>
     </div>
   );
 }
